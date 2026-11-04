@@ -17,7 +17,7 @@ from accounts.models import FavoriteBrand
 from main.catalog import items_for_brands
 
 
-# ---------- Register, login, logout ----------
+# ---------- Register, login, logout --------s--
 
 def register_user(request):
     if request.user.is_authenticated:
@@ -31,6 +31,14 @@ def register_user(request):
 
     return render(request, "accounts/register.html", {"form": form})
 
+@login_required
+def show_user(request):
+    form = ProfileForm(request.POST or None, instance=request.user.profile)
+    context = {"form": form}
+    if form.is_valid():
+        form.save()
+        context["result"] = form.cleaned_data["display_name"]
+    return render(request, "salman.html", context)
 
 def login_user(request):
     if request.user.is_authenticated:

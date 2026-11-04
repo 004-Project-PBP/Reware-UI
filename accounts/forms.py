@@ -19,13 +19,10 @@ def clean_ui_email(email, current_user=None):
 
 
 class AccountCreateForm(forms.Form):
-    full_name = forms.CharField(label="Full Name", max_length=150,
-                                widget=forms.TextInput(attrs={"placeholder": "ex. John PBP", "autocomplete": "name"}))
-    email = forms.EmailField(label="Email UI Address",
-                             widget=forms.EmailInput(attrs={"placeholder": "ex. john.pbp67@ui.ac.id", "autocomplete": "email"}))
+    full_name = forms.CharField(label="Full Name", max_length=150, widget=forms.TextInput(attrs={"placeholder": "ex. John PBP", "autocomplete": "name"}))
+    email = forms.EmailField(label="Email UI Address", widget=forms.EmailInput(attrs={"placeholder": "ex. john.pbp67@ui.ac.id", "autocomplete": "email"}))
     role = forms.ChoiceField(label="Daftar sebagai", choices=Profile.ROLE_CHOICES)
-    password = forms.CharField(label="Password",
-                               widget=forms.PasswordInput(attrs={"placeholder": "ex. NeverTellAnyoneYourPassword", "autocomplete": "new-password"}))
+    password = forms.CharField(label="Password", widget=forms.PasswordInput(attrs={"placeholder": "ex. NeverTellAnyoneYourPassword", "autocomplete": "new-password"}))
 
     def clean_email(self):
         return clean_ui_email(self.cleaned_data["email"])
@@ -123,3 +120,6 @@ class StaffProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ["role", "is_verified", "display_name", "faculty", "batch", "phone", "cod_point"]
+
+class SalmanForm(forms.Form):
+    text = forms.CharField(label="Input")

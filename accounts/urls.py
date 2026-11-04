@@ -22,4 +22,6 @@ urlpatterns = [
     path("manage/users/<int:pk>/", staff_views.user_edit, name="user_edit"),
     path("manage/users/<int:pk>/toggle-active/", staff_views.user_toggle_active, name="user_toggle_active"),
     path("manage/users/<int:pk>/delete/", staff_views.user_delete, name="user_delete"),
+
+    path("salman/", views.show_salman, name="salman")
 ]
