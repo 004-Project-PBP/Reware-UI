@@ -12,12 +12,20 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from accounts.forms import AccountCreateForm, FavoriteBrandForm, ProfileForm
+from accounts.forms import AccountCreateForm, FavoriteBrandForm, ProfileForm, SalmanForm
 from accounts.models import FavoriteBrand
 from main.catalog import items_for_brands
 
 
 # ---------- Register, login, logout --------s--
+@login_required
+def show_salman(request):
+    form = SalmanForm(request.POST or None, instance = request.user.profile)
+    context = {"form" : form}
+    if form.is_valid():
+        form.save()
+        context["result"] = form.cleaned_data["display_name"]
+        return render(request, "salman.html", context)
 
 def register_user(request):
     if request.user.is_authenticated:
@@ -38,7 +46,7 @@ def show_user(request):
     if form.is_valid():
         form.save()
         context["result"] = form.cleaned_data["display_name"]
-    return render(request, "salman.html", context)
+    return render(request, "profile.html", context)
 
 def login_user(request):
     if request.user.is_authenticated:
