@@ -18,6 +18,10 @@ def clean_ui_email(email, current_user=None):
     return email
 
 
+class SalmanForm(forms.Form):
+    text = forms.CharField(label="Text")
+
+
 class AccountCreateForm(forms.Form):
     full_name = forms.CharField(label="Full Name", max_length=150, widget=forms.TextInput(attrs={"placeholder": "ex. John PBP", "autocomplete": "name"}))
     email = forms.EmailField(label="Email UI Address", widget=forms.EmailInput(attrs={"placeholder": "ex. john.pbp67@ui.ac.id", "autocomplete": "email"}))
@@ -120,6 +124,3 @@ class StaffProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ["role", "is_verified", "display_name", "faculty", "batch", "phone", "cod_point"]
-
-class SalmanForm(forms.Form):
-    text = forms.CharField(label="Input")

@@ -20,12 +20,11 @@ from main.catalog import items_for_brands
 # ---------- Register, login, logout --------s--
 @login_required
 def show_salman(request):
-    form = SalmanForm(request.POST or None, instance = request.user.profile)
+    form = SalmanForm(request.POST or None)
     context = {"form" : form}
     if form.is_valid():
-        form.save()
-        context["result"] = form.cleaned_data["display_name"]
-        return render(request, "salman.html", context)
+        context["result"] = form.cleaned_data["text"]
+    return render(request, "salman.html", context)
 
 def register_user(request):
     if request.user.is_authenticated:
