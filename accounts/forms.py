@@ -18,9 +18,6 @@ def clean_ui_email(email, current_user=None):
     return email
 
 
-class SalmanForm(forms.Form):
-    text = forms.CharField(label="Text")
-
 
 class AccountCreateForm(forms.Form):
     full_name = forms.CharField(label="Full Name", max_length=150, widget=forms.TextInput(attrs={"placeholder": "ex. John PBP", "autocomplete": "name"}))
