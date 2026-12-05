@@ -50,7 +50,7 @@ INSTALLED_APPS = [
     'listings',
     'discovery',
     'transaksi',
-    'rest_framework',
+    'rest_framework'
 ]
 
 MIDDLEWARE = [

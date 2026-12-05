@@ -212,4 +212,3 @@ class Ulasan(models.Model):
 
     def __str__(self):
         return f"Ulasan {self.reviewer.username} -> {self.reviewee.username} ({self.rating}/5)"
-    
