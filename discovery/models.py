@@ -108,10 +108,8 @@ class Item(models.Model):
         brand, _ = Brand.objects.get_or_create(name=listing.brand.name)
         category, _ = Category.objects.get_or_create(name=listing.category.name)
 
-        item, _ = cls.objects.get_or_create(
-            source=listing,
-            defaults={"seller": listing.seller, "name": listing.title},
-        )
+        # Build unsaved so the first INSERT already has price and other NOT NULL fields
+        item = cls.objects.filter(source=listing).first() or cls(source=listing)
         item.name = listing.title
         item.brand = brand
         item.category = category
