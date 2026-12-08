@@ -4,6 +4,8 @@ from django.contrib.auth.password_validation import validate_password
 
 from accounts.models import FavoriteBrand, Profile
 
+class KakSalmanForm(forms.Form):
+    text = forms.CharField(label="text")
 
 def clean_ui_email(email, current_user=None):
     """Email doubles as the username, so it is stored lowercase and must be unique."""

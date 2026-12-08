@@ -62,6 +62,14 @@ class Item(models.Model):
     image = models.ImageField(upload_to="img/items/", blank=True, null=True)
     status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="tersedia")
     created_at = models.DateTimeField(default=timezone.now)
+    source = models.OneToOneField(
+        "listings.Listing",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="catalog_mirror",
+        help_text="Listing Jual Barang yang dicerminkan ke Katalog",
+    )
 
     class Meta:
         ordering = ["-created_at"]
@@ -90,6 +98,35 @@ class Item(models.Model):
         self.cod_location = self.cod_location.strip()
         self.condition = self.condition.strip()
         super().save(*args, **kwargs)
+
+    @classmethod
+    def mirror_of(cls, listing):
+        """Get or create the catalog Item that mirrors a Jual Barang Listing."""
+        if not listing.brand or not listing.category:
+            return None
+
+        brand, _ = Brand.objects.get_or_create(name=listing.brand.name)
+        category, _ = Category.objects.get_or_create(name=listing.category.name)
+
+        item, _ = cls.objects.get_or_create(
+            source=listing,
+            defaults={"seller": listing.seller, "name": listing.title},
+        )
+        item.name = listing.title
+        item.brand = brand
+        item.category = category
+        item.seller = listing.seller
+        item.price = listing.price
+        item.retail_price = listing.retail_price
+        item.size = listing.size
+        item.condition = "baru" if listing.condition == listing.Condition.LIKE_NEW else "terpakai"
+        item.cod_location = listing.cod_point
+        item.image = listing.photo
+        item.status = "tersedia" if listing.status == listing.Status.AVAILABLE else (
+            "tersedia" if listing.status == listing.Status.BOOKED else "terjual"
+        )
+        item.save()
+        return item
 
 
 class WishlistItem(models.Model):

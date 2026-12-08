@@ -9,6 +9,7 @@ from .forms import ListingForm
 from .models import Listing
 from django.db.models import Count, Q
 from transaksi.models import TransaksiCOD
+from discovery.models import Item as CatalogItem
 
 
 
@@ -50,6 +51,7 @@ def listing_create(request):
         else:
             listing.status = Listing.Status.AVAILABLE
         listing.save()
+        CatalogItem.mirror_of(listing)
         return redirect("listings:my_listings")
     return render(request, "listings/listing_form.html", {
         "form": form, "title": "Unggah Item Preloved", "is_create": True,
@@ -62,6 +64,7 @@ def listing_update(request, pk):
     form = ListingForm(request.POST or None, request.FILES or None, instance=listing)
     if request.method == "POST" and form.is_valid():
         form.save()
+        CatalogItem.mirror_of(listing)
         return redirect("listings:my_listings")
     return render(request, "listings/listing_form.html", {
         "form": form, "title": "Edit Item", "is_create": False, "listing": listing,
@@ -85,6 +88,7 @@ def listing_set_status(request, pk):
     if valid:
         listing.status = new_status
         listing.save(update_fields=["status"])
+        CatalogItem.mirror_of(listing)
 
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
         if not valid:

@@ -44,8 +44,10 @@ class ListingForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["brand"].queryset = Brand.objects.order_by("name")
         self.fields["brand"].empty_label = "Pilih brand…"
+        self.fields["brand"].required = True
         self.fields["category"].queryset = Category.objects.order_by("name")
         self.fields["category"].empty_label = "Pilih kategori…"
+        self.fields["category"].required = True
 
     def clean_price(self):
         price = self.cleaned_data["price"]
