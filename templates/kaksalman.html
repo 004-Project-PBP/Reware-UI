@@ -1,0 +1,6 @@
+<form method="post">
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit">Kirim</button>
+</form>
+{% if result %} <p>Kamu mengetik: {{ result }}</p> {% endif %}

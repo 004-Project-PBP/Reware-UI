@@ -12,12 +12,18 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from accounts.forms import AccountCreateForm, FavoriteBrandForm, ProfileForm
+from accounts.forms import AccountCreateForm, FavoriteBrandForm, ProfileForm, KakSalmanForm
 from accounts.models import FavoriteBrand
 from main.catalog import items_for_brands
 
 
-# ---------- Register, login, logout ----------
+# ---------- Register, login, logout --------s--
+def show_kakSalman(request):
+    form = KakSalmanForm(request.POST or None)
+    context = {"form" : form}
+    if form.is_valid():
+        context["result"] = form.cleaned_data["text"]
+    return render(request, "kakSalman.html", context)
 
 def register_user(request):
     if request.user.is_authenticated:
@@ -31,6 +37,14 @@ def register_user(request):
 
     return render(request, "accounts/register.html", {"form": form})
 
+@login_required
+def show_user(request):
+    form = ProfileForm(request.POST or None, instance=request.user.profile)
+    context = {"form": form}
+    if form.is_valid():
+        form.save()
+        context["result"] = form.cleaned_data["display_name"]
+    return render(request, "profile.html", context)
 
 def login_user(request):
     if request.user.is_authenticated:
@@ -83,9 +97,9 @@ def logout_user(request):
     return redirect("main:show_main")
 
 
-# ---------- SSO UI ----------
+# SSO UI
 
-# Alamat server SSO UI (CAS), sama seperti yang dipakai library ristekoss/SSO
+# server SSO UI (CAS), sama seperti yang dipakai library ristekoss/SSO
 SSO_URL = "https://sso.ui.ac.id/cas2"
 CAS = "{http://www.yale.edu/tp/cas}"
 
@@ -130,7 +144,7 @@ def sso_login(request):
     return redirect_after_login(request, user)
 
 
-# ---------- Own profile ----------
+# Profile
 
 @login_required
 def show_profile(request):

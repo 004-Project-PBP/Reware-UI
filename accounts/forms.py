@@ -4,6 +4,8 @@ from django.contrib.auth.password_validation import validate_password
 
 from accounts.models import FavoriteBrand, Profile
 
+class KakSalmanForm(forms.Form):
+    text = forms.CharField(label="text")
 
 def clean_ui_email(email, current_user=None):
     """Email doubles as the username, so it is stored lowercase and must be unique."""
@@ -18,14 +20,12 @@ def clean_ui_email(email, current_user=None):
     return email
 
 
+
 class AccountCreateForm(forms.Form):
-    full_name = forms.CharField(label="Full Name", max_length=150,
-                                widget=forms.TextInput(attrs={"placeholder": "ex. John PBP", "autocomplete": "name"}))
-    email = forms.EmailField(label="Email UI Address",
-                             widget=forms.EmailInput(attrs={"placeholder": "ex. john.pbp67@ui.ac.id", "autocomplete": "email"}))
+    full_name = forms.CharField(label="Full Name", max_length=150, widget=forms.TextInput(attrs={"placeholder": "ex. John PBP", "autocomplete": "name"}))
+    email = forms.EmailField(label="Email UI Address", widget=forms.EmailInput(attrs={"placeholder": "ex. john.pbp67@ui.ac.id", "autocomplete": "email"}))
     role = forms.ChoiceField(label="Daftar sebagai", choices=Profile.ROLE_CHOICES)
-    password = forms.CharField(label="Password",
-                               widget=forms.PasswordInput(attrs={"placeholder": "ex. NeverTellAnyoneYourPassword", "autocomplete": "new-password"}))
+    password = forms.CharField(label="Password", widget=forms.PasswordInput(attrs={"placeholder": "ex. NeverTellAnyoneYourPassword", "autocomplete": "new-password"}))
 
     def clean_email(self):
         return clean_ui_email(self.cleaned_data["email"])
