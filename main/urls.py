@@ -14,3 +14,16 @@ urlpatterns = [
     path('katalog/<int:brand_id>/toggle-follow/', views.toggle_follow_brand, name='toggle_follow_brand'),
     path('brand/', views.brand_directory, name='brand_directory'),
 ]
+
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from main.api import BrandSuggestionViewSet, BrandViewSet
+
+router = DefaultRouter()
+router.register(r"brands", BrandViewSet, basename="brand")
+router.register(r"brand-suggestions", BrandSuggestionViewSet, basename="brand-suggestion")
+
+urlpatterns += [
+    path("api/", include(router.urls)),
+]
