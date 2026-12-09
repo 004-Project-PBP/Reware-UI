@@ -1,7 +1,12 @@
-from django.urls import path
+from django.urls import include, path
 from . import views
-
+from .api_views import TitikCODViewSet, TransaksiCODViewSet, UlasanViewSet
+from rest_framework.routers import DefaultRouter
 app_name = 'transaksi'
+router = DefaultRouter()
+router.register(r'titik-cod', TitikCODViewSet)
+router.register(r'transaksi', TransaksiCODViewSet)
+router.register(r'ulasan', UlasanViewSet)
 
 urlpatterns = [
     # History and Details
@@ -27,4 +32,7 @@ urlpatterns = [
     path('dampak/', views.dashboard_dampak, name='dashboard_dampak'),
     path('api/dampak/', views.api_dampak_data, name='api_dampak_data'),
     path('api/navbar-counter/', views.api_navbar_counter, name='api_navbar_counter'),
+
+    # API Endpoints for DRF
+    path('api/', include(router.urls)),
 ]

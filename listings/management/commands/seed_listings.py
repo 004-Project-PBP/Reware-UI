@@ -69,7 +69,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         rng = random.Random(42)  # hasil sama setiap kali dijalankan
         conditions = [c[0] for c in Listing._meta.get_field("condition").choices]
-
         if options["clear"]:
             deleted, _ = Listing.objects.filter(
                 seller__username__in=SEED_SELLERS
