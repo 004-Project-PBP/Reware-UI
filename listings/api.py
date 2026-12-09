@@ -1,7 +1,11 @@
 from django.db.models import Q
 from rest_framework import permissions, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
+from discovery.models import Item as CatalogItem
+
+from accounts.api_views import MobileSessionAuthentication
+from main.models import Brand, Category
 
 from .models import Listing
 from .serializers import ListingSerializer
@@ -15,6 +19,7 @@ class IsSellerOrReadOnly(permissions.BasePermission):
 
 
 class ListingViewSet(viewsets.ModelViewSet):
+    authentication_classes = [MobileSessionAuthentication]
     serializer_class = ListingSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsSellerOrReadOnly]
 
@@ -36,7 +41,12 @@ class ListingViewSet(viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        serializer.save(seller=self.request.user)
+        listing = serializer.save(seller=self.request.user)
+        CatalogItem.mirror_of(listing)
+
+    def perform_update(self, serializer):
+        listing = serializer.save()
+        CatalogItem.mirror_of(listing)
 
     @action(detail=False, methods=["get"], permission_classes=[permissions.IsAuthenticated])
     def mine(self, request):
@@ -51,4 +61,19 @@ class ListingViewSet(viewsets.ModelViewSet):
             return Response({"detail": "Status tidak valid."}, status=400)
         listing.status = new_status
         listing.save(update_fields=["status"])
+        CatalogItem.mirror_of(listing)
         return Response(self.get_serializer(listing).data)
+
+
+@api_view(["GET"])
+@authentication_classes([MobileSessionAuthentication])
+@permission_classes([permissions.AllowAny])
+def listing_options(request):
+    """Pilihan untuk dropdown form listing di Flutter."""
+    return Response({
+        "brands": list(Brand.objects.order_by("name").values("id", "name")),
+        "categories": list(Category.objects.order_by("name").values("id", "name")),
+        "sizes": [{"value": v, "label": l} for v, l in Listing.SIZE_CHOICES],
+        "conditions": [{"value": v, "label": l} for v, l in Listing.Condition.choices],
+        "statuses": [{"value": v, "label": l} for v, l in Listing.Status.choices],
+    })
