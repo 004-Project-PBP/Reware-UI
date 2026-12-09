@@ -68,6 +68,11 @@ def form_data(**kwargs):
         "condition": "good", "price": "50000", "retail_price": "100000",
         "stock": "1", "cod_point": "Stasiun UI",
     }
+    # brand and category are required on ListingForm
+    if "brand" not in kwargs:
+        data["brand"] = Brand.objects.get_or_create(name="Test Brand")[0].pk
+    if "category" not in kwargs:
+        data["category"] = Category.objects.get_or_create(name="Test Kategori")[0].pk
     data.update(kwargs)
     return data
 
