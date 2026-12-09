@@ -6,6 +6,12 @@ from rest_framework.response import Response
 from main.models import Brand
 from main.serializers import BrandSerializer, BrandSuggestionSerializer
 
+from rest_framework.authentication import SessionAuthentication
+
+
+class CsrfExemptSessionAuthentication(SessionAuthentication):
+    def enforce_csrf(self, request):
+        return  # Skip CSRF check for mobile session cookie requests
 
 class BrandViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -13,6 +19,7 @@ class BrandViewSet(viewsets.ReadOnlyModelViewSet):
     - GET  /api/brands/<id>/        -> Brand detail with retail reference prices
     - POST /api/brands/<id>/follow/ -> Toggle follow/unfollow (auth required)
     """
+    authentication_classes = [CsrfExemptSessionAuthentication]
     serializer_class = BrandSerializer
     permission_classes = [AllowAny]
 
@@ -48,6 +55,7 @@ class BrandSuggestionViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
     """
     - POST /api/brand-suggestions/ -> Submit a new unverified brand suggestion (auth required)
     """
+    authentication_classes = [CsrfExemptSessionAuthentication]
     queryset = Brand.objects.all()
     serializer_class = BrandSuggestionSerializer
     permission_classes = [IsAuthenticated]
