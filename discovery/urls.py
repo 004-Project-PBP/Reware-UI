@@ -14,6 +14,7 @@ urlpatterns = [
     path('item/add/', views.propose_item, name='propose_item'),
     # AJAX endpoints
     path("api/katalog/", views.api_catalog, name="api_catalog"),
+    path("api/items/", views.api_items, name="api_items"),
     path("api/wishlist/toggle/", views.api_wishlist_toggle, name="api_wishlist_toggle"),
     path("api/wishlist/<int:pk>/catatan/", views.api_wishlist_note, name="api_wishlist_note"),
     path("api/simpanan/", views.api_saved_search_create, name="api_saved_search_create"),

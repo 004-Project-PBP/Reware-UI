@@ -18,10 +18,20 @@ class IsSellerOrReadOnly(permissions.BasePermission):
         return obj.seller_id == request.user.id
 
 
+class CanSell(permissions.BasePermission):
+    """Hanya akun seller (atau admin) yang boleh membuat listing."""
+
+    message = "Hanya akun seller yang dapat mengunggah listing."
+
+    def has_permission(self, request, view):
+        user = request.user
+        return view.action != "create" or user.is_staff or user.profile.role == "seller"
+
+
 class ListingViewSet(viewsets.ModelViewSet):
     authentication_classes = [MobileSessionAuthentication]
     serializer_class = ListingSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsSellerOrReadOnly]
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, CanSell, IsSellerOrReadOnly]
 
     def get_queryset(self):
         qs = Listing.objects.select_related("seller", "brand", "category").order_by("-created_at")

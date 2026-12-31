@@ -6,7 +6,7 @@ from django.db.models import Case, Count, ExpressionWrapper, F, FloatField, Q, V
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.template.loader import render_to_string
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .models import (BlockedKeyword, Brand, Category, CuratedCollection, Item,
                      SavedSearch, SearchHistory, WishlistItem)
@@ -157,6 +157,26 @@ def api_catalog(request):
     return JsonResponse({"html": html, "total": ctx["total"],
                          "has_next": ctx["has_next"], "next_page": ctx["next_page"],
                          "blocked": ctx["blocked"]})
+
+@require_GET
+def api_items(request):
+    """Item katalog yang masih tersedia, untuk aplikasi Flutter."""
+    items = Item.objects.filter(status="tersedia").select_related("brand", "category")
+    return JsonResponse([{
+        "id": item.pk,
+        "name": item.name,
+        "brand": item.brand.name,
+        "category": item.category.name,
+        "size": item.size,
+        "condition": item.get_condition_display().replace("_", " ").capitalize(),
+        "price": item.price,
+        "retail_price": item.retail_price,
+        "discount": item.discount_percent,
+        "cod_location": item.cod_location,
+        "image": request.build_absolute_uri(item.image.url) if item.image else None,
+        "status": item.status,
+    } for item in items], safe=False)
+
 
 @login_required
 def wishlist_page(request):

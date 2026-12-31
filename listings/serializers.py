@@ -21,3 +21,13 @@ class ListingSerializer(serializers.ModelSerializer):
             "stock", "cod_point", "status", "status_label", "created_at",
         ]
         read_only_fields = ["seller", "created_at"]
+
+    def validate_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Harga harus lebih dari 0.")
+        return value
+
+    def validate_stock(self, value):
+        if value < 1:
+            raise serializers.ValidationError("Stok minimal 1.")
+        return value
