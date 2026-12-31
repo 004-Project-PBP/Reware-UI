@@ -34,16 +34,18 @@ class TitikCODSerializer(serializers.ModelSerializer):
 
 class TransaksiCODSerializer(serializers.ModelSerializer):
     listing = ListingOrStubField()
-    seller = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
         model = TransaksiCOD
         fields = '__all__'
+        # Buyer dan seller ditentukan server dari sesi login dan listing.
+        read_only_fields = ['buyer', 'seller', 'completed_at']
 
     def validate(self, attrs):
-        listing = attrs.get('listing') or getattr(self.instance, 'listing', None)
-        buyer = attrs.get('buyer') or getattr(self.instance, 'buyer', None)
-        if listing and buyer and buyer == listing.seller:
+        if self.instance:
+            # Listing tidak bisa diganti setelah pengajuan dibuat
+            attrs.pop('listing', None)
+        elif attrs['listing'].seller == self.context['request'].user:
             raise serializers.ValidationError(
                 "Buyer tidak dapat mengajukan pembelian pada barang miliknya sendiri."
             )
@@ -54,15 +56,20 @@ class UlasanSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ulasan
         fields = '__all__'
+        # Reviewer dan reviewee ditentukan server dari sesi login dan transaksi.
+        read_only_fields = ['reviewer', 'reviewee']
 
     def validate(self, attrs):
-        transaksi = attrs.get('transaksi')
-        reviewer = attrs.get('reviewer')
-        reviewee = attrs.get('reviewee')
-        if transaksi and transaksi.status != TransaksiCOD.StatusTransaksi.SELESAI:
+        transaksi = attrs['transaksi']
+        user = self.context['request'].user
+        if user not in (transaksi.buyer, transaksi.seller):
+            raise serializers.ValidationError(
+                "Hanya pihak yang terlibat dalam transaksi yang dapat memberi ulasan."
+            )
+        if transaksi.status != TransaksiCOD.StatusTransaksi.SELESAI:
             raise serializers.ValidationError(
                 "Ulasan hanya dapat ditulis setelah transaksi berstatus Selesai."
             )
-        if reviewer and reviewee and reviewer == reviewee:
-            raise serializers.ValidationError("Tidak dapat memberi ulasan kepada diri sendiri.")
+        if Ulasan.objects.filter(transaksi=transaksi, reviewer=user).exists():
+            raise serializers.ValidationError("Anda sudah memberi ulasan untuk transaksi ini.")
         return attrs
