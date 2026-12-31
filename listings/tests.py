@@ -304,3 +304,29 @@ class ListingViewTests(TestCase):
         )
 
     
+
+
+class MediaServingTests(TestCase):
+    """Uploaded photos must be reachable on PWS, where DEBUG may be off."""
+
+    def test_media_is_served_when_debug_is_off(self):
+        import tempfile
+        from pathlib import Path
+        from django.test import override_settings
+
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "listings").mkdir()
+            (Path(root) / "listings" / "kaos.jpg").write_bytes(b"\xff\xd8\xff\xe0 photo")
+            with override_settings(DEBUG=False, MEDIA_ROOT=root):
+                # The URL pattern captured MEDIA_ROOT at import, so patch the view kwargs too.
+                from reware import urls
+                pattern = urls.urlpatterns[-1]
+                old = pattern.default_args
+                pattern.default_args = {"document_root": root}
+                try:
+                    response = self.client.get("/media/listings/kaos.jpg")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(b"".join(response.streaming_content), b"\xff\xd8\xff\xe0 photo")
+                    self.assertEqual(self.client.get("/media/listings/none.jpg").status_code, 404)
+                finally:
+                    pattern.default_args = old

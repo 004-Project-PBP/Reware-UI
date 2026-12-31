@@ -1,7 +1,7 @@
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 from django.conf import settings
-from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -10,4 +10,11 @@ urlpatterns = [
     path("lapak/", include("listings.urls")),
     path("katalog/", include("discovery.urls")),
     path("transaksi/", include("transaksi.urls")),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]
+
+# Uploaded photos. django.conf.urls.static.static() serves them only while DEBUG is on, so
+# on PWS they would 404 as soon as DEBUG is turned off. PWS has no separate file server
+# for /media/, so Django serves them itself in every mode.
+urlpatterns += [
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+]
