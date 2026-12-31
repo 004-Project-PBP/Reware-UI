@@ -25,15 +25,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-fs)w6)9s9cgg041mc1yh6zu-)bh3k0fff&tugjm(p++)hw=vah'
+SECRET_KEY = os.getenv('SECRET_KEY') or 'django-insecure-fs)w6)9s9cgg041mc1yh6zu-)bh3k0fff&tugjm(p++)hw=vah'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "maglio-razzy-reware.pws.cs.ui.ac.id", "zhillan-baniaksa-rewareui.pws.cs.ui.ac.id", "10.0.2.2"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "maglio-razzy-reware.pws.cs.ui.ac.id", "zhillan-baniaksa-rewareui.pws.cs.ui.ac.id", "rewareui.zhillan.my.id", "10.0.2.2"]
 PRODUCTION = os.getenv('PRODUCTION', 'False').lower() == 'true'
 
-CSRF_TRUSTED_ORIGINS = ["https://maglio-razzy-reware.pws.cs.ui.ac.id", "https://zhillan-baniaksa-rewareui.pws.cs.ui.ac.id"]
+CSRF_TRUSTED_ORIGINS = ["https://maglio-razzy-reware.pws.cs.ui.ac.id", "https://zhillan-baniaksa-rewareui.pws.cs.ui.ac.id", "https://rewareui.zhillan.my.id"]
 
 
 # Application definition
